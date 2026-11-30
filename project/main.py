@@ -169,7 +169,7 @@ class Application:
         self.apply_tile_colors(self.tile1, self.tile1_label, False)
 
         self.version_label = lv.label(self.tile1)
-        self.version_label.set_text("Group 25  |  Version 1.0.0")
+        self.version_label.set_text("Group 25  |  Version 4.2.0")
         self.version_label.set_style_text_color(lv.color_hex(0x6B7280), 0)
         self.version_label.align(lv.ALIGN.TOP_MID, 0, 125)
 
