@@ -1,3 +1,85 @@
+# Karlskrona Departures (Trafiklab)
+**PA1484 - Software Development, Team 25** 
+
+**Members: Mushtaba, Hamse, Zirak, Walid, Mohammed, Majid**
+
+## Introduction
+Karlskrona Departures is a small departure board for public transport in Karlskrona.
+It runs on an ESP32-T4-S3 (LilyGO) with a touchscreen and shows live departures
+from Trafiklab.
+
+**What the system does**
+
+The app shows the next departures from a chosen stop: time, line, destination and
+status (on time or delayed). The user can pick a stop and a transport type, and save
+these as default settings. 
+
+**What the system solves**
+
+Travellers in Karlskrona want to know quickly when their bus, train or ferry
+leaves. With Karlskrona Departures they can pick their stop, choose the type of
+transport they want to travel with, and see where each departure is going.
+The app also shows if a departure is on time or delayed, so the traveller knows
+if they need to hurry or have time to wait.
+
+**Technologies**
+- ESP32-T4-S3 (LilyGO)
+- Trafiklab API for live departure data
+- PlatformIO in Visual Studio Code for building and uploading
+
+**Main functionality**
+- Three screens: start screen, departure screen and settings screen
+- Live departure table, updated automatically every 60 seconds
+- Manual refresh button
+- Filter by transport type (All, Bus, Train, Ferry) and choose a stop
+- Save and reset default settings
+- Wi-Fi and live data status
+
+## Getting started
+### Prerequisites
+- Visual Studio Code with the PlatformIO IDE extension
+- An ESP32-T4-S3 LilyGO board and a USB-C cable
+- A Wi-Fi network, not eduroam use instead another network or a phone hotspot
+
+### Installation
+1. Download or clone the project from GitHub.
+2. Open the project folder in Visual Studio Code.
+3. Rename project/secrets_example.py to project/secrets.py.
+4. Write your Wi-Fi name and password in secrets.py.
+
+## Building and running
+**Upload the program**
+1. Connect the board with USB.
+2. Upload the project with PlatformIO (the upload/deploy button in VS Code).
+3. The board restarts by itself after the upload. If the screen still shows the old program, press **RST** once. Do not press BOOT.
+
+**Startup procedure**
+1. The start screen is shown.
+2. The board connects to Wi-Fi (waits up to 15 seconds).
+3. Saved settings are loaded and the departure table is filled with live data.
+
+**How to use the app**
+- **Swipe left or right** to move between the three screens.
+- **Start screen:** project name, group, version and members.
+- **Departure screen:** the next departures for the chosen stop. Press **Refresh** to update at once. The table also updates every 60 seconds.
+- **Settings screen:** choose transport type and stop. Press **Save as default** to save, or **Reset** to go back to the saved settings. The Wi-Fi and live data status is shown in the white box.
+
+## Features
+- [x] US1.1: As a user I want to see a starting screen displaying the project name, current program version, group number, and members' names
+- [x] US1.2B: As a user I want to see the departure screen showing departure data: departure time, line, destination, and departure status for any destinations in Karlskrona using live data from Trafiklab (https://www.trafiklab.se/sv/api/our-apis/trafiklab-realtime-apis/)
+- [x] US2.1: As a user I want to navigate between different screens by sliding a finger over the touchscreen.
+- [x] US3.1: As a user I want to access a settings screen
+- [ ] US3.2C: As a user, I want to search and select different stops for US1.2B
+- [x] US3.3: As a user, I want to select a transport type (bus, train, ferry, and all) using a dropdown
+- [x] US3.4: As a user, I want to save my current settings as the default and have them restored when the device restarts.
+- [x] US3.5: As a user, I want to reset my current settings to the stored default settings.
+- [x] US4.1: As a user, I want the live departure data to update automatically in 60 seconds.
+- [ ] US4.2B: As a user, I want to manually refresh the departure data with a button in the settings screen.
+- [x] US4.3: As a user, I want to see the current Wi-Fi connection and live data status on the settings screen.
+- [ ] US5.1: As a user, I want to access a journey selection screen.
+- [ ] US5.2B: As a user, I want to search for and select a starting stop and a final destination stop for US5.3.
+- [ ] US5.3B: As a user, I want to see the top matching journey, based on arrival time to the final destination, that shows the departure time for each intermediate stop where I must change transportation
+
 # ESP32-T4-S3-MicroPython-Template
 
 Welcome to the lab using the ESP32-T4-S3 LilyGO!
