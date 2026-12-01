@@ -17,12 +17,12 @@ TRANSPORT_OPTIONS = ["All", "Bus", "Train", "Ferry"]
 # Names of the stops, shown in the stop dropdown
 STOP_NAMES = [stop["name"] for stop in STOPS]
 
-# The most departures shown in the table at the same time
+# Max number of departures in the table
 MAX_ROWS = 8
 
-# The class runs the app
+# The whole app: screens, buttons, data and Wi-Fi
 class Application:
-    # The function starts the board, builds UI and connects to WIFI
+    # Runs once at start: builds the UI, connects to Wi-Fi, loads departures
     def __init__(self):
         self.display, self.touch, self.handler = start_board()
         self.selected_stop = STOP_NAMES[0]
@@ -32,7 +32,7 @@ class Application:
         self.show_departures(self.get_selected_transport())
         log("student application ready")
 
-    # The function sets the background and text color of a tile
+    # Sets background color of a tile and text color of its title
     @staticmethod
     def apply_tile_colors(tile, label, dark):
         tile.set_style_bg_opa(lv.OPA.COVER, 0)
@@ -43,14 +43,14 @@ class Application:
             lv.color_hex(0xF9FAFB if dark else 0x1E3A8A), 0
         )
 
-    # The function gives a button a color and round corners
+    # Gives a button color, round corners and no shadow
     @staticmethod
     def style_button(button, color=0x2563EB):
         button.set_style_bg_color(lv.color_hex(color), 0)
         button.set_style_radius(10, 0)
         button.set_style_shadow_width(0, 0)
 
-    # The function gives a dropdown and its open list a white, clean look
+    # Makes a dropdown white, and the chosen option blue
     @staticmethod
     def style_dropdown(dropdown):
         dropdown.set_style_bg_color(lv.color_hex(0xFFFFFF), 0)
@@ -58,7 +58,6 @@ class Application:
         dropdown.set_style_border_color(lv.color_hex(0xD1D5DB), 0)
         dropdown.set_style_border_width(1, 0)
         dropdown.set_style_radius(10, 0)
-
         dropdown_list = dropdown.get_list()
         dropdown_list.set_style_bg_color(lv.color_hex(0xFFFFFF), 0)
         dropdown_list.set_style_text_color(lv.color_hex(0x1F2937), 0)
@@ -71,8 +70,7 @@ class Application:
             lv.color_hex(0xFFFFFF), lv.PART.SELECTED | lv.STATE.CHECKED
         )
 
-
-    # The function shows a message in the table instead of departures
+    # Shows one message in the table, e.g. "Waiting for Wi-Fi..."
     def show_table_message(self, message):
         self.departure_table.set_row_count(2)
         self.departure_table.set_cell_value(1, 0, "")
@@ -80,8 +78,7 @@ class Application:
         self.departure_table.set_cell_value(1, 2, message)
         self.departure_table.set_cell_value(1, 3, "")
 
-    # The function fills the departure table with live data (US1.2B),
-    # filtered by transport type. Returns True if the data was loaded.
+    # Puts live departures of the chosen type in the table, returns True if it worked
     def show_departures(self, transport_type):
         if not network.WLAN(network.STA_IF).isconnected():
             self.show_table_message("Waiting for Wi-Fi...")
@@ -94,7 +91,7 @@ class Application:
             self.show_table_message("Could not load departures")
             self.data_ok = False
             return False
-
+        
         self.departure_table.set_row_count(1)
         row = 1
         for departure in departures:
@@ -112,29 +109,29 @@ class Application:
         self.data_ok = True
         return True
 
-    # The function returns the transport type selected in the dropdown
+    # Returns the transport type selected in the dropdown
     def get_selected_transport(self):
         return TRANSPORT_OPTIONS[self.transport_dropdown.get_selected()]
 
-    # The function updates the table when a transport type is selected
+    # Runs when the user picks a new transport type
     def on_transport_changed(self, _event):
         self.show_departures(self.get_selected_transport())
         self.tile2_label.set_text(self.selected_stop)
 
-    # The function updates the table when a stop is selected
+    # Runs when the user picks a new stop
     def on_stop_changed(self, _event):
         self.selected_stop = STOP_NAMES[self.stop_dropdown.get_selected()]
         self.show_departures(self.get_selected_transport())
         self.tile2_label.set_text(self.selected_stop)
 
-    # The function saves the current settings as default settings
+    # Runs when "Save as default" is pressed
     def on_save_clicked(self, _event):
         save_settings({
             "transport_type": self.get_selected_transport(),
             "stop": self.selected_stop,
         })
 
-    # The function loads the saved settings and updates the dropdowns and the table
+    # Loads the saved settings and shows them in the dropdowns and table
     def apply_saved_settings(self):
         settings = load_settings()
         saved_type = settings.get("transport_type", "All")
@@ -146,22 +143,23 @@ class Application:
             self.tile2_label.set_text(saved_stop)
         self.show_departures(saved_type)
 
-    # The function resets the current settings to the saved default settings
+    # Runs when "Reset" is pressed: goes back to the saved settings
     def on_reset_clicked(self, _event):
         self.apply_saved_settings()
 
-    # The function creates the UI
+    # Builds all three screens, starts the timers and loads saved settings
     def create_ui(self):
-        'Function: Creates UI'
+        # Tileview = screens you swipe between
         self.tileview = lv.tileview(lv.screen_active())
         self.tileview.set_size(600, 450)
         self.tileview.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)
 
+        # Three screens in a row: start, departures, settings
         self.tile1 = self.tileview.add_tile(0, 0, lv.DIR.RIGHT)
         self.tile2 = self.tileview.add_tile(1, 0, lv.DIR.LEFT | lv.DIR.RIGHT)
         self.tile3 = self.tileview.add_tile(2, 0, lv.DIR.LEFT)
 
-        # Start screen (US1.1)
+        # Start screen
         self.tile1_label = lv.label(self.tile1)
         self.tile1_label.set_text("Karlskrona Departures")
         self.tile1_label.set_style_text_font(lv.font_montserrat_28, 0)
@@ -181,7 +179,7 @@ class Application:
         self.members_label.set_style_text_align(lv.TEXT_ALIGN.CENTER, 0)
         self.members_label.align(lv.ALIGN.TOP_MID, 0, 200)
 
-        # Departure screen (US1.2)
+        # Departures screen
         self.tile2_label = lv.label(self.tile2)
         self.tile2_label.set_text("Departures")
         self.tile2_label.set_style_text_font(lv.font_montserrat_28, 0)
@@ -200,7 +198,6 @@ class Application:
         self.departure_table.set_cell_value(0, 3, "Status")
         self.departure_table.align(lv.ALIGN.TOP_MID, 0, 60)
 
-        # Table style: white rows, dark text, thin lines between rows
         self.departure_table.set_style_border_width(0, lv.PART.MAIN)
         self.departure_table.set_style_pad_all(0, lv.PART.MAIN)
         self.departure_table.set_style_bg_color(lv.color_hex(0xFFFFFF), lv.PART.MAIN)
@@ -213,13 +210,11 @@ class Application:
         self.departure_table.set_style_pad_bottom(8, lv.PART.ITEMS)
         self.departure_table.set_style_pad_left(12, lv.PART.ITEMS)
 
-        # Attribution required by Trafiklab's terms (NF3)
         self.attribution_label = lv.label(self.tile2)
         self.attribution_label.set_text("Data: Trafiklab.se")
         self.attribution_label.set_style_text_color(lv.color_hex(0x555555), 0)
         self.attribution_label.align(lv.ALIGN.BOTTOM_RIGHT, -15, -10)
 
-        # Manual refresh button (US4.2)
         self.refresh_button = lv.button(self.tile2)
         self.refresh_button.align(lv.ALIGN.TOP_LEFT, 10, 10)
         self.style_button(self.refresh_button)
@@ -230,10 +225,9 @@ class Application:
             self.on_refresh_clicked, lv.EVENT.CLICKED, None
         )
 
-        # Automatic refresh every 60 seconds (US4.1)
         self.refresh_timer = lv.timer_create(self.on_auto_refresh, 60000, None)
 
-        # Settings screen (US3)
+        # Settings screen
         self.tile3_label = lv.label(self.tile3)
         self.tile3_label.set_text("Settings")
         self.tile3_label.set_style_text_font(lv.font_montserrat_28, 0)
@@ -288,7 +282,6 @@ class Application:
             self.on_reset_clicked, lv.EVENT.CLICKED, None
         )
 
-        # White card behind the Wi-Fi and data status
         self.status_card = lv.obj(self.tile3)
         self.status_card.set_size(250, 80)
         self.status_card.align(lv.ALIGN.TOP_LEFT, 305, 60)
@@ -298,7 +291,6 @@ class Application:
         self.status_card.remove_flag(lv.obj.FLAG.SCROLLABLE)
         self.status_card.remove_flag(lv.obj.FLAG.CLICKABLE)
 
-        # Wi-Fi and live data status (US4.3)
         self.wifi_status_label = lv.label(self.tile3)
         self.wifi_status_label.set_style_text_color(lv.color_hex(0x374151), 0)
         self.wifi_status_label.align(lv.ALIGN.TOP_LEFT, 320, 70)
@@ -310,22 +302,21 @@ class Application:
         self.update_status()
         self.status_timer = lv.timer_create(self.update_status, 2000, None)
 
-        # Load saved settings and fill the departure table (US3.4)
         self.apply_saved_settings()
 
-    # The function reloads the departures with the current settings (US4.2)
+    # Loads the departures again
     def refresh_departures(self):
         return self.show_departures(self.get_selected_transport())
 
-    # The function refreshes the departures when the button is pressed
+    # Runs when "Refresh" is pressed
     def on_refresh_clicked(self, _event):
         self.refresh_departures()
 
-    # The function is called by the timer every 60 seconds (US4.1)
+    # Runs by the timer every 60 s
     def on_auto_refresh(self, _timer):
         self.refresh_departures()
 
-    # The function shows the Wi-Fi and live data status on the settings screen (US4.3)
+    # Updates the Wi-Fi and data status text
     def update_status(self, _timer=None):
         if network.WLAN(network.STA_IF).isconnected():
             self.wifi_status_label.set_text("Wi-Fi: Connected")
@@ -339,10 +330,9 @@ class Application:
         else:
             self.data_status_label.set_text("Live data: Not available")
 
-    # The function connects to WIFI
+    # Connects to Wi-Fi, waits max 15 s
     @staticmethod
     def connect_wifi():
-        'Function: Connects to WiFi'
         log("connecting to Wi-Fi SSID: " + WIFI_SSID)
         station = network.WLAN(network.STA_IF)
         station.active(True)
@@ -354,6 +344,7 @@ class Application:
         log("Wi-Fi connected" if station.isconnected()
             else "Wi-Fi could not connect (timeout)")
 
+# Start the app. If it crashes, write the error to the log.
 try:
     app = Application()
 except Exception as error:
